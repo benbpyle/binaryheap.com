@@ -19,4 +19,4 @@ We built [Homeschool Ace](https://homeschoolace.com/) for our own homeschool. It
 
 ## Get in touch
 
-If you have a question about something I wrote or want to talk shop, you can [email me](mailto:benjamen@binaryheap.com) or find me on [GitHub](https://github.com/benbpyle) and [LinkedIn](https://www.linkedin.com/in/benjamenpyle/).
+If you have a question about something I wrote or want to talk shop, [email me](mailto:benjamen@binaryheap.com). You can also find me on [GitHub](https://github.com/benbpyle), [LinkedIn](https://www.linkedin.com/in/benjamenpyle/), [Instagram](https://www.instagram.com/benjamen.pyle/), and [Facebook](https://www.facebook.com/benjamen.pyle).
