@@ -1,7 +1,7 @@
 ---
 title: John Henry at the Keyboard
 author: "Benjamen Pyle"
-description: "_Part 3 of 3: Reflections on 30 Years in Technology_ _Part 1: The Short Bus and the Fairway | Part 2: The Fear of Being Included_"
+description: In the last of three reflections on 30 years in technology, I write about getting past my early resistance to AI and figuring out where it fits in my work.
 pubDatetime: 2026-03-06T00:00:00Z
 tags:
   - advice

@@ -3,73 +3,103 @@ import { getCollection } from "astro:content";
 import Layout from "@/layouts/Layout.astro";
 import Header from "@/components/Header.astro";
 import Footer from "@/components/Footer.astro";
-import Socials from "@/components/Socials.astro";
 import LinkButton from "@/components/LinkButton.astro";
 import Card from "@/components/Card.astro";
+import Datetime from "@/components/Datetime.astro";
+import { getPath } from "@/utils/getPath";
 import getSortedPosts from "@/utils/getSortedPosts";
+import { slugifyStr } from "@/utils/slugify";
 import IconRss from "@/assets/icons/IconRss.svg";
 import IconArrowRight from "@/assets/icons/IconArrowRight.svg";
 import { SITE } from "@/config";
-import { SOCIALS } from "@/constants";
 
 const posts = await getCollection("blog");
 
 const sortedPosts = getSortedPosts(posts);
 const featuredPosts = sortedPosts.filter(({ data }) => data.featured);
-const recentPosts = sortedPosts.filter(({ data }) => !data.featured);
+const lead = featuredPosts[0] ?? sortedPosts[0];
+const recentPosts = sortedPosts
+  .filter(post => post.id !== lead?.id && !post.data.featured)
+  .slice(0, SITE.postPerIndex);
 ---
 
 <Layout>
   <Header />
-  <main id="main-content" data-layout="index" class="app-layout">
-    <section id="hero" class:list={["pt-8 pb-6", "border-b border-border"]}>
-      <h1 class="my-4 inline-block text-4xl font-bold sm:my-8 sm:text-5xl">
-        Hey, I'm Benjamen
-      </h1>
-      <a
-        target="_blank"
-        href="/rss.xml"
-        class="inline-block"
-        aria-label="rss feed"
-        title="RSS Feed"
+  <main id="main-content" data-layout="index" class="editorial-layout pb-16">
+    <section id="hero" class="pt-12 pb-10 sm:pt-18 sm:pb-14">
+      <h1
+        class="font-editorial text-[clamp(2.75rem,7vw,5rem)] leading-[1.02] tracking-tight"
       >
-        <IconRss
-          width={20}
-          height={20}
-          class="scale-125 stroke-accent stroke-3 rtl:-rotate-90"
-        />
-        <span class="sr-only">RSS Feed</span>
-      </a>
-
-      <p>
-        I write about serverless, Rust, Go, AWS CDK, and cloud architecture.
-        120+ posts on building modern software — from hands-on tutorials to
-        deep dives into distributed systems and infrastructure as code.
+        Hey, I’m Benjamen.
+      </h1>
+      <p
+        class="mt-5 max-w-[39rem] text-lg leading-relaxed text-secondary sm:text-xl"
+      >
+        I build <a href="https://homeschoolace.com" class="text-link"
+          >Homeschool Ace</a
+        >
+        and write about what I learn along the way. Most of that is serverless, Rust,
+        Go, and AWS. I also write about the people I build with and life away from
+        the keyboard.
       </p>
-      {
-        // only display if at least one social link is enabled
-        SOCIALS.length > 0 && (
-          <div class="mt-4 flex max-sm:flex-col sm:items-center">
-            <div class="me-2 mb-1 whitespace-nowrap sm:mb-0">Social Links:</div>
-            <Socials />
-          </div>
-        )
-      }
+      <a
+        href="/rss.xml"
+        class="text-link mt-5 inline-flex items-center gap-2 text-sm font-medium"
+      >
+        <IconRss class="size-4" aria-hidden="true" />
+        RSS feed
+      </a>
     </section>
 
     {
-      featuredPosts.length > 0 && (
+      lead && (
         <section
           id="featured"
-          class:list={[
-            "pt-12 pb-6",
-            { "border-b border-border": recentPosts.length > 0 },
-          ]}
+          aria-labelledby="featured-heading"
+          class="border border-s-2 border-border border-s-accent bg-muted/55 px-5 py-6 sm:px-8 sm:py-8 lg:grid lg:grid-cols-[10rem_minmax(0,1fr)] lg:gap-8"
         >
-          <h2 class="text-2xl font-semibold tracking-wide">Featured</h2>
-          <ul>
-            {featuredPosts.map(data => (
-              <Card variant="h3" {...data} />
+          <div class="lead-meta mb-4 flex flex-wrap items-baseline justify-between gap-2 lg:mb-0 lg:flex-col lg:justify-start">
+            <h2
+              id="featured-heading"
+              class="font-mono text-xs font-semibold tracking-wider text-accent uppercase"
+            >
+              {lead.data.featured ? "Featured" : "Latest post"}
+            </h2>
+            <Datetime {...lead.data} class="lead-date text-secondary" />
+          </div>
+          <div>
+            <h3
+              class="max-w-[30ch] font-editorial text-[clamp(1.875rem,4.5vw,3rem)] leading-[1.1] tracking-tight"
+              style={{ viewTransitionName: slugifyStr(lead.data.title) }}
+            >
+              <a
+                class="underline-offset-4 hover:text-accent hover:underline"
+                href={getPath(lead.id, lead.filePath)}
+              >
+                {lead.data.title}
+                <IconArrowRight
+                  class="ms-1 inline size-[0.55em] align-middle text-accent rtl:rotate-180"
+                  aria-hidden="true"
+                />
+              </a>
+            </h3>
+            <p class="mt-4 max-w-[62ch] leading-relaxed text-secondary">
+              {lead.data.excerpt ?? lead.data.description}
+            </p>
+          </div>
+        </section>
+      )
+    }
+
+    {
+      featuredPosts.length > 1 && (
+        <section aria-labelledby="more-featured-heading" class="mt-10">
+          <h2 id="more-featured-heading" class="font-editorial text-2xl">
+            More featured writing
+          </h2>
+          <ul class="post-list mt-3">
+            {featuredPosts.slice(1).map(post => (
+              <Card variant="h3" {...post} />
             ))}
           </ul>
         </section>
@@ -78,27 +108,62 @@ const recentPosts = sortedPosts.filter(({ data }) => !data.featured);
 
     {
       recentPosts.length > 0 && (
-        <section id="recent-posts" class="pt-12 pb-6">
-          <h2 class="text-2xl font-semibold tracking-wide">Recent Posts</h2>
-          <ul>
-            {recentPosts.map(
-              (data, index) =>
-                index < SITE.postPerIndex && <Card variant="h3" {...data} />
-            )}
+        <section
+          id="recent-posts"
+          class="mt-12 sm:mt-16"
+          aria-labelledby="recent-heading"
+        >
+          <div class="mb-4 flex flex-wrap items-baseline justify-between gap-2">
+            <h2 id="recent-heading" class="font-editorial text-3xl">
+              Recent posts
+            </h2>
+            <LinkButton href="/posts/" class="text-link text-sm font-medium">
+              All posts{" "}
+              <IconArrowRight
+                class="inline-block size-4 rtl:rotate-180"
+                aria-hidden="true"
+              />
+            </LinkButton>
+          </div>
+          <ul class="post-list">
+            {recentPosts.map(post => (
+              <Card variant="h3" {...post} />
+            ))}
           </ul>
         </section>
       )
     }
-
-    <div class="my-8 text-center">
-      <LinkButton href="/posts/">
-        All Posts
-        <IconArrowRight class="inline-block rtl:-rotate-180" />
-      </LinkButton>
-    </div>
   </main>
   <Footer />
 </Layout>
+
+<style>
+  @reference "../styles/global.css";
+
+  .text-link {
+    @apply text-accent underline decoration-accent/60 underline-offset-4 hover:decoration-accent;
+  }
+
+  .lead-meta :global(.lead-date svg) {
+    display: none;
+  }
+
+  .lead-date {
+    @apply font-mono;
+  }
+
+  .post-list > :global(li) {
+    @apply m-0 border-t border-border py-5;
+  }
+
+  .post-list > :global(li:last-child) {
+    @apply border-b;
+  }
+
+  .post-list :global(p) {
+    @apply max-w-[75ch];
+  }
+</style>
 
 <script>
   document.addEventListener("astro:page-load", () => {

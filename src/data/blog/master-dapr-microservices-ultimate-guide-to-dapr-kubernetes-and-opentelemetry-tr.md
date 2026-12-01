@@ -1,7 +1,7 @@
 ---
 title: "Master Dapr Microservices: Ultimate Guide to Dapr, Kubernetes, and OpenTelemetry Tracing"
 author: "Benjamen Pyle"
-description: "Adaptability is a critical characteristic of software systems that developers and architects constantly strive to achieve. However, it's a delicate balance between productivity, performance, maintaina"
+description: Build a Dapr application on Amazon EKS and trace requests across services with OpenTelemetry and Datadog.
 pubDatetime: 2025-09-21T00:00:00Z
 tags:
   - aws

@@ -9,6 +9,7 @@ import EditPost from "@/components/EditPost.astro";
 import ShareLinks from "@/components/ShareLinks.astro";
 import BackButton from "@/components/BackButton.astro";
 import BackToTopButton from "@/components/BackToTopButton.astro";
+import PostContents from "@/components/PostContents.astro";
 import { getPath } from "@/utils/getPath";
 import { slugifyStr } from "@/utils/slugify";
 import IconChevronLeft from "@/assets/icons/IconChevronLeft.svg";
@@ -35,7 +36,16 @@ const {
   hideEditPost,
 } = post.data;
 
-const { Content } = await render(post);
+const { Content, headings } = await render(post);
+const sections = headings.filter(heading => heading.depth === 2);
+const hasLinkedContents =
+  /(?:^[ \t]*[-*] \[[^\]\n]+\]\(#[^)\n]+\)[ \t]*\r?\n){3}/m.test(
+    post.body ?? ""
+  );
+const showContents =
+  sections.length >= 3 &&
+  !hasLinkedContents &&
+  !headings.some(heading => /^table of contents$/i.test(heading.text.trim()));
 
 let ogImageUrl: string | undefined;
 
@@ -82,209 +92,325 @@ const allPosts = posts.map(({ data: { title }, id, filePath }) => ({
 
 const currentPostIndex = allPosts.findIndex(a => a.id === post.id);
 
-const prevPost = currentPostIndex !== 0 ? allPosts[currentPostIndex - 1] : null;
-const nextPost =
-  currentPostIndex !== allPosts.length ? allPosts[currentPostIndex + 1] : null;
+const prevPost = currentPostIndex > 0 ? allPosts[currentPostIndex - 1] : null;
+const nextPost = currentPostIndex >= 0 ? allPosts[currentPostIndex + 1] : null;
 ---
 
 <Layout {...layoutProps}>
   <Header />
   <BackButton />
+  <div
+    class="pointer-events-none fixed inset-x-0 top-0 z-10 h-0.5"
+    aria-hidden="true"
+  >
+    <div
+      id="reading-progress"
+      class="h-full w-full origin-left bg-accent rtl:origin-right"
+    >
+    </div>
+  </div>
   <main
     id="main-content"
-    class:list={["app-layout pb-12", { "mt-8": !SITE.showBackButton }]}
+    class:list={["editorial-layout pb-16", { "pt-8": !SITE.showBackButton }]}
     data-pagefind-body
   >
-    <h1
-      transition:name={slugifyStr(title)}
-      class="inline-block text-2xl font-bold text-accent sm:text-3xl"
+    <header
+      class="post-header border-b border-border pt-3 pb-7 sm:pt-5 sm:pb-9"
     >
-      {title}
-    </h1>
-    <div class="my-2 flex items-center gap-2">
-      <Datetime {pubDatetime} {modDatetime} {timezone} size="lg" />
-      <span
-        aria-hidden="true"
-        class:list={[
-          "max-sm:hidden",
-          { hidden: !SITE.editPost.enabled || hideEditPost },
-        ]}>|</span
+      <h1
+        transition:name={slugifyStr(title)}
+        class="font-editorial text-[clamp(2.25rem,5.8vw,4rem)] leading-[1.07] tracking-tight wrap-break-word"
       >
-      <EditPost {hideEditPost} {post} class="max-sm:hidden" />
-    </div>
-    <article
-      id="article"
-      class="app-prose mt-8 w-full max-w-app prose-pre:bg-(--shiki-light-bg) dark:prose-pre:bg-(--shiki-dark-bg)"
+        {title}
+      </h1>
+      <p
+        class="mt-4 max-w-[62ch] text-lg leading-relaxed text-secondary sm:text-xl"
+      >
+        {description}
+      </p>
+      <div
+        class="post-byline mt-5 flex flex-wrap items-center gap-x-4 gap-y-2 text-sm text-secondary"
+      >
+        <span>{author}</span>
+        <Datetime
+          {pubDatetime}
+          {modDatetime}
+          {timezone}
+          class="post-date font-mono"
+        />
+        <EditPost {hideEditPost} {post} />
+      </div>
+    </header>
+    <div
+      class:list={[
+        "reading-grid pt-7 sm:pt-9",
+        { "has-contents": showContents },
+      ]}
     >
-      <Content />
-    </article>
-
-    <hr class="my-8 border-dashed" />
-
-    <EditPost class="sm:hidden" {hideEditPost} {post} />
-
-    <ul class="mt-4 mb-8 flex flex-wrap gap-4 sm:my-8">
-      {tags.map(tag => <Tag tag={slugifyStr(tag)} tagName={tag} size="sm" />)}
-    </ul>
-
-    <BackToTopButton />
-
-    <ShareLinks />
-
-    <hr class="my-6 border-dashed" />
-
-    <!-- Previous/Next Post Buttons -->
-    <div data-pagefind-ignore class="grid grid-cols-1 gap-6 sm:grid-cols-2">
       {
-        prevPost && (
-          <a
-            href={getPath(prevPost.id, prevPost.filePath)}
-            class="flex w-full gap-1 hover:opacity-75"
-          >
-            <IconChevronLeft class="inline-block flex-none rtl:rotate-180" />
-            <div>
-              <span>Previous Post</span>
-              <div class="text-sm text-accent/85">{prevPost.title}</div>
+        showContents && (
+          <aside class="article-toc" data-pagefind-ignore>
+            <details class="contents-compact mb-7 border-y border-border">
+              <summary class="cursor-pointer py-3 text-sm font-semibold text-accent">
+                On this page
+              </summary>
+              <div class="ps-4 pb-3">
+                <PostContents headings={sections} />
+              </div>
+            </details>
+            <div class="contents-wide">
+              <p class="mb-2 text-xs font-semibold tracking-wider text-accent uppercase">
+                On this page
+              </p>
+              <PostContents headings={sections} />
             </div>
-          </a>
+          </aside>
         )
       }
-      {
-        nextPost && (
-          <a
-            href={getPath(nextPost.id, nextPost.filePath)}
-            class="flex w-full justify-end gap-1 text-end hover:opacity-75 sm:col-start-2"
-          >
-            <div>
-              <span>Next Post</span>
-              <div class="text-sm text-accent/85">{nextPost.title}</div>
-            </div>
-            <IconChevronRight class="inline-block flex-none rtl:rotate-180" />
-          </a>
-        )
-      }
+      <article id="article" class="app-prose reading-prose">
+        <Content />
+      </article>
+    </div>
+
+    <div class="post-end">
+      <hr class="my-8 border-dashed" />
+
+      <ul class="mt-4 mb-8 flex flex-wrap gap-4 sm:my-8">
+        {tags.map(tag => <Tag tag={slugifyStr(tag)} tagName={tag} size="sm" />)}
+      </ul>
+
+      <BackToTopButton />
+
+      <ShareLinks />
+
+      <hr class="my-6 border-dashed" />
+
+      <!-- Previous/Next Post Buttons -->
+      <div data-pagefind-ignore class="grid grid-cols-1 gap-6 sm:grid-cols-2">
+        {
+          prevPost && (
+            <a
+              href={getPath(prevPost.id, prevPost.filePath)}
+              class="flex w-full gap-1 hover:opacity-75"
+            >
+              <IconChevronLeft class="inline-block flex-none rtl:rotate-180" />
+              <div>
+                <span>Previous Post</span>
+                <div class="text-sm text-accent/85">{prevPost.title}</div>
+              </div>
+            </a>
+          )
+        }
+        {
+          nextPost && (
+            <a
+              href={getPath(nextPost.id, nextPost.filePath)}
+              class="flex w-full justify-end gap-1 text-end hover:opacity-75 sm:col-start-2"
+            >
+              <div>
+                <span>Next Post</span>
+                <div class="text-sm text-accent/85">{nextPost.title}</div>
+              </div>
+              <IconChevronRight class="inline-block flex-none rtl:rotate-180" />
+            </a>
+          )
+        }
+      </div>
     </div>
   </main>
   <Footer />
 </Layout>
 
-<script is:inline data-astro-rerun>
-  /** Create a progress indicator
-   *  at the top */
-  function createProgressBar() {
-    // Create the main container div
-    const progressContainer = document.createElement("div");
-    progressContainer.className =
-      "progress-container fixed top-0 z-10 h-1 w-full bg-background";
+<style>
+  @reference "../styles/global.css";
 
-    // Create the progress bar div
-    const progressBar = document.createElement("div");
-    progressBar.className = "progress-bar h-1 w-0 bg-accent";
-    progressBar.id = "myBar";
-
-    // Append the progress bar to the progress container
-    progressContainer.appendChild(progressBar);
-
-    // Append the progress container to the document body or any other desired parent element
-    document.body.appendChild(progressContainer);
+  #reading-progress {
+    scale: 0 1;
   }
-  createProgressBar();
 
-  /** Update the progress bar
-   *  when user scrolls */
-  function updateScrollProgress() {
-    document.addEventListener("scroll", () => {
-      const winScroll =
-        document.body.scrollTop || document.documentElement.scrollTop;
-      const height =
-        document.documentElement.scrollHeight -
-        document.documentElement.clientHeight;
-      const scrolled = (winScroll / height) * 100;
-      if (document) {
-        const myBar = document.getElementById("myBar");
-        if (myBar) {
-          myBar.style.width = scrolled + "%";
-        }
-      }
-    });
+  .post-header h1 {
+    max-width: 26ch;
   }
-  updateScrollProgress();
 
-  /** Attaches links to headings in the document,
-   *  allowing sharing of sections easily */
-  function addHeadingLinks() {
-    const headings = Array.from(
-      document.querySelectorAll("h2, h3, h4, h5, h6")
-    );
-    for (const heading of headings) {
-      heading.classList.add("group");
-      const link = document.createElement("a");
-      link.className =
-        "heading-link ms-2 no-underline opacity-75 md:opacity-0 md:group-hover:opacity-100 md:focus:opacity-100";
-      link.href = "#" + heading.id;
+  .post-byline :global(.post-date svg) {
+    display: none;
+  }
 
-      const span = document.createElement("span");
-      span.ariaHidden = "true";
-      span.innerText = "#";
-      link.appendChild(span);
-      heading.appendChild(link);
+  .reading-grid {
+    --reading-width: 43rem;
+    max-width: 56rem;
+  }
+
+  .post-end {
+    max-width: 43rem;
+  }
+
+  .contents-wide {
+    display: none;
+  }
+
+  @media (min-width: 68rem) {
+    .reading-grid.has-contents {
+      display: grid;
+      max-width: none;
+      grid-template-columns: minmax(0, 1fr) 13rem;
+      gap: 3rem;
+    }
+
+    .reading-grid.has-contents .reading-prose {
+      grid-area: 1 / 1;
+    }
+
+    .article-toc {
+      grid-area: 1 / 2;
+      position: sticky;
+      top: 2rem;
+      align-self: start;
+      max-height: calc(100vh - 4rem);
+      overflow-y: auto;
+      border-inline-start: 1px solid var(--border);
+      padding-inline-start: 1rem;
+    }
+
+    .contents-compact {
+      display: none;
+    }
+
+    .contents-wide {
+      display: block;
     }
   }
-  addHeadingLinks();
 
-  /** Attaches copy buttons to code blocks in the document,
-   * allowing users to copy code easily. */
-  function attachCopyButtons() {
-    const copyButtonLabel = "Copy";
-    const codeBlocks = Array.from(document.querySelectorAll("pre"));
+  .reading-prose {
+    @apply max-w-none min-w-0 font-editorial text-[1.1875rem] leading-[1.72] wrap-break-word;
+    overflow-wrap: anywhere;
+  }
 
-    for (const codeBlock of codeBlocks) {
+  .reading-prose > :global(:not(pre, .code-block)) {
+    max-width: var(--reading-width);
+  }
+
+  .reading-prose :global(:is(h2, h3, h4, h5, h6)) {
+    @apply leading-tight font-semibold not-italic;
+  }
+
+  .reading-prose :global(h2) {
+    @apply text-[1.85rem] tracking-tight sm:text-[2rem];
+  }
+
+  .reading-prose :global(p:first-child) {
+    margin-top: 0;
+  }
+
+  .reading-prose :global(a:not(.heading-link)) {
+    @apply decoration-accent/50 decoration-solid underline-offset-4 hover:text-accent hover:decoration-accent;
+  }
+
+  .reading-prose :global(.heading-link) {
+    @apply ms-2 text-base font-normal text-accent no-underline opacity-75 md:opacity-0;
+  }
+
+  .reading-prose :global(:is(h2, h3, h4, h5, h6):hover .heading-link),
+  .reading-prose :global(.heading-link:focus-visible) {
+    opacity: 1;
+  }
+
+  .reading-prose :global(pre) {
+    @apply overflow-x-auto rounded-md border border-border font-mono text-sm leading-relaxed;
+    overflow-wrap: normal;
+  }
+
+  .reading-prose :global(.code-block) {
+    @apply relative my-7 min-w-0;
+  }
+
+  .reading-prose :global(.code-block pre) {
+    @apply m-0;
+  }
+
+  .reading-prose :global(.code-block .copy-code) {
+    @apply absolute end-2 z-1 rounded border border-border bg-background px-2 py-1 font-sans text-xs leading-4 font-medium text-foreground hover:bg-muted;
+    top: -0.75rem;
+  }
+
+  .reading-prose :global(table) {
+    @apply block overflow-x-auto;
+  }
+</style>
+
+<script>
+  function updateReadingProgress() {
+    const progress = document.getElementById("reading-progress");
+    if (!progress) return;
+
+    const root = document.documentElement;
+    const scrollable = root.scrollHeight - root.clientHeight;
+    const fraction = scrollable > 0 ? window.scrollY / scrollable : 0;
+    progress.style.scale = Math.max(0, Math.min(fraction, 1)) + " 1";
+  }
+
+  document.addEventListener("scroll", updateReadingProgress, { passive: true });
+  window.addEventListener("resize", updateReadingProgress, { passive: true });
+
+  document.addEventListener("astro:page-load", () => {
+    const article = document.getElementById("article");
+    if (!article) return;
+
+    updateReadingProgress();
+
+    for (const heading of article.querySelectorAll(
+      "h2[id], h3[id], h4[id], h5[id], h6[id]"
+    )) {
+      if (heading.querySelector(".heading-link")) continue;
+
+      const link = document.createElement("a");
+      link.href = "#" + heading.id;
+      link.className = "heading-link";
+      link.setAttribute("aria-label", "Link to " + heading.textContent?.trim());
+      link.textContent = "#";
+      heading.append(link);
+    }
+
+    for (const block of article.querySelectorAll("pre")) {
+      block.tabIndex = 0;
+      const code = block.querySelector("code");
+      if (!code || block.parentElement?.classList.contains("code-block"))
+        continue;
+
       const wrapper = document.createElement("div");
-      wrapper.style.position = "relative";
+      wrapper.className = "code-block";
+      block.before(wrapper);
+      wrapper.append(block);
+      if (!navigator.clipboard) continue;
 
-      // Check if --file-name-offset custom property exists
-      const computedStyle = getComputedStyle(codeBlock);
-      const hasFileNameOffset =
-        computedStyle.getPropertyValue("--file-name-offset").trim() !== "";
+      const button = document.createElement("button");
+      button.type = "button";
+      button.className = "copy-code";
+      button.textContent = "Copy";
+      button.setAttribute("aria-label", "Copy code");
+      const status = document.createElement("span");
+      status.className = "sr-only";
+      status.setAttribute("role", "status");
 
-      // Determine the top positioning class
-      const topClass = hasFileNameOffset
-        ? "top-(--file-name-offset)"
-        : "-top-3";
+      wrapper.prepend(button);
+      wrapper.append(status);
 
-      const copyButton = document.createElement("button");
-      copyButton.className = `copy-code absolute end-3 ${topClass} rounded bg-muted border border-muted px-2 py-1 text-xs leading-4 text-foreground font-medium`;
-      copyButton.innerHTML = copyButtonLabel;
-      codeBlock.setAttribute("tabindex", "0");
-      codeBlock.appendChild(copyButton);
-
-      // wrap codebock with relative parent element
-      codeBlock?.parentNode?.insertBefore(wrapper, codeBlock);
-      wrapper.appendChild(codeBlock);
-
-      copyButton.addEventListener("click", async () => {
-        await copyCode(codeBlock, copyButton);
+      let reset: number | undefined;
+      button.addEventListener("click", async () => {
+        window.clearTimeout(reset);
+        try {
+          await navigator.clipboard.writeText(code.innerText);
+          button.textContent = "Copied";
+          status.textContent = "Code copied to clipboard";
+        } catch {
+          button.textContent = "Try again";
+          status.textContent = "Could not copy code";
+        }
+        reset = window.setTimeout(() => {
+          button.textContent = "Copy";
+          status.textContent = "";
+        }, 1600);
       });
     }
-
-    async function copyCode(block, button) {
-      const code = block.querySelector("code");
-      const text = code?.innerText;
-
-      await navigator.clipboard.writeText(text ?? "");
-
-      // visual feedback that task is completed
-      button.innerText = "Copied";
-
-      setTimeout(() => {
-        button.innerText = copyButtonLabel;
-      }, 700);
-    }
-  }
-  attachCopyButtons();
-
-  /* Go to page start after page swap */
-  document.addEventListener("astro:after-swap", () =>
-    window.scrollTo({ left: 0, top: 0, behavior: "instant" })
-  );
+  });
 </script>

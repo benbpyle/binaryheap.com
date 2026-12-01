@@ -2,6 +2,8 @@
 title: Building a Serverless Rust Agent with Strands and AgentCore
 author: "Benjamen Pyle"
 description: Build a Rust Strands agent that investigates a fictional syllabus import, follow its tool calls in the logs, and package it for Amazon Bedrock AgentCore Runtime.
+featured: true
+excerpt: I've run agent workloads on Lambda and ECS for Homeschool Ace. To see what the same kind of work looks like on AgentCore, I built a small Rust agent that checks a syllabus import job and follows the logs to find out why it failed.
 pubDatetime: 2026-12-01T19:30:09Z
 tags:
   - aws
