@@ -3,22 +3,20 @@ layout: ../layouts/AboutLayout.astro
 title: "About"
 ---
 
-Hey — I'm Benjamen Pyle, a developer who enjoys building things for the web. This site is where I write about software engineering, cloud architecture, serverless, and whatever else I'm tinkering with.
+Hey, I’m Benjamen Pyle. I’ve spent about 30 years building software. I write about serverless on AWS, Rust, and Go. I also write about what I’ve learned from leading teams and working with other engineers.
 
-## What I do
+## Pyle Cloud Technologies
 
-I spend most of my time working with TypeScript, Rust, Go, modern frameworks, and cloud infrastructure on AWS. I care about performance, clean code, and shipping things that actually work well for the people who use them.
+[Pyle Cloud Technologies](https://pylecloudtech.com/) (PCT) is my cloud consulting company. I help teams design and ship software on AWS, review the systems they already run, and get a handle on cloud costs.
 
-## Projects
+## 12 Paws Software
 
-**PCT** — I thru-hiked the Pacific Crest Trail, a 2,650-mile trek from Mexico to Canada through California, Oregon, and Washington. It was one of the most challenging and rewarding experiences of my life, and it occasionally finds its way into my writing.
+My family and I started [12 Paws Software](https://12pawssoftware.com/). Homeschool Ace is our first product, and I lead its engineering.
 
-**Homeschool Ace** — An edtech platform I'm building to help homeschool families manage curriculum, track progress, and stay organized.
+## Homeschool Ace
 
-## This site
-
-binaryheap.com is built with [Astro](https://astro.build/), styled with [Tailwind CSS](https://tailwindcss.com/), and deployed on AWS CloudFront + S3.
+We built [Homeschool Ace](https://homeschoolace.com/) for our own homeschool. It gives families one place to plan lessons, keep grades and attendance, and pull those records together when they need a report card or transcript.
 
 ## Get in touch
 
-You can find me on [GitHub](https://github.com/benbpyle) and [LinkedIn](https://www.linkedin.com/in/benjamenpyle/). Feel free to reach out if you want to chat about web dev, have a question about something I wrote, or just want to say hi.
+If you have a question about something I wrote or want to talk shop, you can [email me](mailto:benjamen@binaryheap.com) or find me on [GitHub](https://github.com/benbpyle) and [LinkedIn](https://www.linkedin.com/in/benjamenpyle/).
