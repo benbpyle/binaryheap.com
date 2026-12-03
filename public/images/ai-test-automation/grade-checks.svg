@@ -1,0 +1,49 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="480" height="562" viewBox="0 0 480 562" role="img" aria-labelledby="title description">
+  <title id="title">Three ways to test one grade change</title>
+  <desc id="description">A student with an existing score of 70 out of 100 earns 90 out of 100 on a second equally weighted assignment. The unit and component checks cover calculating 80 percent and submitting 90. Integration and contract tests cover reading back the new grade and publishing a numeric event score. The end-to-end journey checks the gradebook, report card, and inbox.</desc>
+  <style>
+    svg {
+      --paper: #faf8f3;
+      --ink: #252722;
+      --muted: #4d5047;
+      --line: #797970;
+      --action: #eeeae0;
+      --journey: #f2d9d0;
+      --boundary: #ede1bd;
+      --foundation: #dce8d9;
+    }
+    @media (prefers-color-scheme: dark) {
+      svg {
+        --paper: #1c1e1b;
+        --ink: #f2eee5;
+        --muted: #dbd8cc;
+        --line: #a1a398;
+        --action: #2b2e28;
+        --journey: #52342f;
+        --boundary: #433b26;
+        --foundation: #2b4334;
+      }
+    }
+    text { fill: var(--ink); font-family: system-ui, sans-serif; }
+    .label { font-size: 24px; font-weight: 650; }
+    .detail { fill: var(--muted); font-size: 22px; }
+  </style>
+  <path fill="var(--paper)" d="M0 0h480v562H0z"/>
+  <rect x="24" y="24" width="432" height="92" rx="10" fill="var(--action)"/>
+  <text class="label" x="46" y="62">Save a new score</text>
+  <text class="detail" x="46" y="92">70/100 existing, 90/100 new</text>
+  <path d="M43 116v355m0-276h22m-22 130h22m-22 146h22" fill="none" stroke="var(--line)" stroke-width="2"/>
+  <rect x="65" y="137" width="391" height="116" rx="10" fill="var(--foundation)"/>
+  <text class="label" x="85" y="173">Unit &amp; component</text>
+  <text class="detail" x="85" y="207">The course grade is 80%</text>
+  <text class="detail" x="85" y="234">The editor submits a score of 90</text>
+  <rect x="65" y="267" width="391" height="116" rx="10" fill="var(--boundary)"/>
+  <text class="label" x="85" y="303">Integration &amp; contract</text>
+  <text class="detail" x="85" y="337">Read back 90 for the right student</text>
+  <text class="detail" x="85" y="364">The event score stays numeric</text>
+  <rect x="65" y="397" width="391" height="142" rx="10" fill="var(--journey)"/>
+  <text class="label" x="85" y="433">End-to-end</text>
+  <text class="detail" x="85" y="467">Gradebook shows 90/100</text>
+  <text class="detail" x="85" y="494">Report card shows 80%</text>
+  <text class="detail" x="85" y="521">Inbox shows the grade update</text>
+</svg>

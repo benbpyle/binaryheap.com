@@ -1,0 +1,37 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="480" height="330" viewBox="0 0 480 330" role="img" aria-labelledby="title description">
+  <title id="title">The test pyramid</title>
+  <desc id="description">A wide foundation of unit and component tests supports integration and contract tests, with a smaller group of end-to-end journeys at the top.</desc>
+  <style>
+    svg {
+      --paper: #faf8f3;
+      --ink: #252722;
+      --muted: #4d5047;
+      --journey: #f2d9d0;
+      --boundary: #ede1bd;
+      --foundation: #dce8d9;
+    }
+    @media (prefers-color-scheme: dark) {
+      svg {
+        --paper: #1c1e1b;
+        --ink: #f2eee5;
+        --muted: #dbd8cc;
+        --journey: #52342f;
+        --boundary: #433b26;
+        --foundation: #2b4334;
+      }
+    }
+    text { fill: var(--ink); font-family: system-ui, sans-serif; text-anchor: middle; }
+    .label { font-size: 25px; font-weight: 650; }
+    .detail { fill: var(--muted); font-size: 22px; }
+  </style>
+  <path fill="var(--paper)" d="M0 0h480v330H0z"/>
+  <path fill="var(--journey)" d="M159 26h162l34 78H125z"/>
+  <path fill="var(--boundary)" d="M121 114h238l34 78H87z"/>
+  <path fill="var(--foundation)" d="M83 202h314l44 102H39z"/>
+  <text class="label" x="240" y="60">End-to-end</text>
+  <text class="detail" x="240" y="87">User journeys</text>
+  <text class="label" x="240" y="149" style="font-size: 23px">Integration &amp; contract</text>
+  <text class="detail" x="240" y="177">APIs, storage, events</text>
+  <text class="label" x="240" y="244">Unit &amp; component</text>
+  <text class="detail" x="240" y="274">Business rules, UI behavior</text>
+</svg>

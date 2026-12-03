@@ -1,0 +1,63 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="480" height="460" viewBox="0 0 480 460" role="img" aria-labelledby="title description">
+  <title id="title">Illustrative Playwright timeline with four shards</title>
+  <desc id="description">One job runs test groups A, B, C, and D in sequence for 4, 5, 3, and 8 minutes, totaling 20 minutes. Running the same groups in parallel takes 8 minutes before overhead, when the slowest shard finishes. The target is 10 minutes.</desc>
+  <style>
+    svg {
+      --paper: #faf8f3;
+      --ink: #252722;
+      --muted: #4d5047;
+      --line: #797970;
+      --accent: #8b3828;
+      --a: #dce8d9;
+      --b: #ede1bd;
+      --c: #dce6ed;
+      --d: #f2d9d0;
+    }
+    @media (prefers-color-scheme: dark) {
+      svg {
+        --paper: #1c1e1b;
+        --ink: #f2eee5;
+        --muted: #dbd8cc;
+        --line: #a1a398;
+        --accent: #f3a58d;
+        --a: #2b4334;
+        --b: #433b26;
+        --c: #2b3e4d;
+        --d: #52342f;
+      }
+    }
+    text { fill: var(--ink); font-family: system-ui, sans-serif; }
+    .label { font-size: 25px; font-weight: 650; }
+    .time { font-size: 22px; text-anchor: middle; font-weight: 600; }
+    .tick { fill: var(--muted); font-size: 22px; text-anchor: middle; }
+  </style>
+  <path fill="var(--paper)" d="M0 0h480v460H0z"/>
+  <text class="label" x="52" y="54">One job</text>
+  <text class="label" x="432" y="54" text-anchor="end">20 min</text>
+  <rect x="52" y="70" width="76" height="44" rx="5" fill="var(--a)"/>
+  <rect x="128" y="70" width="95" height="44" rx="5" fill="var(--b)"/>
+  <rect x="223" y="70" width="57" height="44" rx="5" fill="var(--c)"/>
+  <rect x="280" y="70" width="152" height="44" rx="5" fill="var(--d)"/>
+  <text class="time" x="90" y="100">4m</text>
+  <text class="time" x="175.5" y="100">5m</text>
+  <text class="time" x="251.5" y="100">3m</text>
+  <text class="time" x="356" y="100">8m</text>
+  <text class="label" x="52" y="168">Four parallel jobs</text>
+  <text class="label" x="432" y="168" text-anchor="end">8 min</text>
+  <rect x="52" y="188" width="76" height="39" rx="5" fill="var(--a)"/>
+  <rect x="52" y="235" width="95" height="39" rx="5" fill="var(--b)"/>
+  <rect x="52" y="282" width="57" height="39" rx="5" fill="var(--c)"/>
+  <rect x="52" y="329" width="152" height="39" rx="5" fill="var(--d)"/>
+  <text class="time" x="90" y="215">4m</text>
+  <text class="time" x="99.5" y="262">5m</text>
+  <text class="time" x="80.5" y="309">3m</text>
+  <text class="time" x="128" y="356">8m</text>
+  <path d="M242 185v215" fill="none" stroke="var(--accent)" stroke-width="2" stroke-dasharray="5 5"/>
+  <text x="256" y="211" style="fill: var(--accent); font-size: 22px; font-weight: 600">10 min target</text>
+  <path d="M52 400h380M52 400v9m95-9v9m95-9v9m95-9v9m95-9v9" fill="none" stroke="var(--line)" stroke-width="2"/>
+  <text class="tick" x="52" y="437">0</text>
+  <text class="tick" x="147" y="437">5</text>
+  <text class="tick" x="242" y="437">10</text>
+  <text class="tick" x="337" y="437">15</text>
+  <text class="tick" x="420" y="437">20 min</text>
+</svg>
