@@ -3,7 +3,7 @@ title: "React Native in 2026: Why Sharing Code with Web Still Wins"
 author: "Benjamen Pyle"
 description: "Why I still choose React Native and Expo: a shared TypeScript core keeps web and mobile in sync, with OTA updates, push notifications, and Maestro tests."
 pubDatetime: 2026-12-14T15:00:00Z
-ogImage: /images/react-native/og.png
+ogImage: https://binaryheap.com/images/react-native/og.png
 tags:
   - react native
   - expo
