@@ -1,0 +1,44 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="480" height="340" viewBox="0 0 480 340" role="img" aria-labelledby="title description">
+  <title id="title">Where each kind of check runs</title>
+  <desc id="description">A wide base of shared-core unit tests and component tests, a middle layer of API and contract tests, and a top layer of Playwright web journeys and Maestro native journeys.</desc>
+  <style>
+    svg {
+      --paper: #faf8f3;
+      --ink: #252722;
+      --muted: #4d5047;
+      --line: #4d5047;
+      --a: #dce8d9;
+      --b: #ede1bd;
+      --c: #f2d9d0;
+    }
+    @media (prefers-color-scheme: dark) {
+      svg {
+        --paper: #1c1e1b;
+        --ink: #f2eee5;
+        --muted: #dbd8cc;
+        --line: #dbd8cc;
+        --a: #2b4334;
+        --b: #433b26;
+        --c: #52342f;
+      }
+    }
+    text { fill: var(--ink); font-family: system-ui, sans-serif; text-anchor: middle; }
+    .label { font-size: 22px; font-weight: 650; }
+    .detail { fill: var(--muted); font-size: 17px; }
+    .box { stroke: var(--line); stroke-width: 1.5; }
+    .arrow { stroke: var(--line); stroke-width: 2; fill: none; marker-end: url(#head); }
+  </style>
+  <defs><marker id="head" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="var(--line)"/></marker></defs>
+  <path fill="var(--paper)" d="M0 0h480v340H0z"/>
+  <path class="box" fill="var(--c)" d="M159 20h162l34 90H125z"/>
+  <text class="label" x="240" y="58">Journeys</text>
+  <text class="detail" x="240" y="82">Playwright on web</text>
+  <text class="detail" x="240" y="101">Maestro on iOS and Android</text>
+  <path class="box" fill="var(--b)" d="M121 120h238l34 78H87z"/>
+  <text class="label" x="240" y="155">API and contracts</text>
+  <text class="detail" x="240" y="180">What the apps depend on</text>
+  <path class="box" fill="var(--a)" d="M83 208h314l44 112H39z"/>
+  <text class="label" x="240" y="248">Shared core tests</text>
+  <text class="detail" x="240" y="272">Once, for both apps</text>
+  <text class="detail" x="240" y="296">Component tests per app</text>
+</svg>
