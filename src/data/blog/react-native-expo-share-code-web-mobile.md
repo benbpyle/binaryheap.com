@@ -3,6 +3,7 @@ title: "React Native in 2026: Why Sharing Code with Web Still Wins"
 author: "Benjamen Pyle"
 description: "Why I still choose React Native and Expo: a shared TypeScript core keeps web and mobile in sync, with OTA updates, push notifications, and Maestro tests."
 pubDatetime: 2026-12-14T15:00:00Z
+ogImage: /images/react-native/og.png
 tags:
   - react native
   - expo
@@ -145,7 +146,7 @@ Sharing means your package can't assume a browser or a phone. No `window`, no `l
 
 You also take on the monorepo itself. Dependency versions, build tooling, and CI all get more involved. I think it pays off, but a single developer on a throwaway app might reasonably skip it.
 
-And React Native has its own edges. You'll sometimes reach into native code for a library that doesn't exist yet or a platform behavior the abstraction hides. That used to be a bigger tax. The New Architecture is now the default in current React Native, and Expo has become the recommended way to start a project, which removes a lot of the setup pain I remember from earlier years.
+And React Native has its own edges. You'll sometimes reach into native code for a library that doesn't exist yet or a platform behavior the abstraction hides. That used to be a bigger tax. The New Architecture became the default in React Native 0.76 and is always on as of 0.82, and Expo has become the recommended way to start a project, which removes a lot of the setup pain I remember from earlier years.
 
 ## When I'd choose something else
 
