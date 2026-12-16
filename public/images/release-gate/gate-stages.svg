@@ -1,0 +1,56 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="480" height="490" viewBox="0 0 480 490" role="img" aria-labelledby="title description">
+  <title id="title">The release gate</title>
+  <desc id="description">A clean committed checkout runs through Jest, script contract tests, TypeScript, native builds, the iOS journeys, and the Android journeys. Any failure stops the run. A pass leads to EAS Build.</desc>
+  <style>
+    svg {
+      --paper: #faf8f3; --ink: #252722; --muted: #4d5047; --line: #4d5047;
+      --a: #dce8d9; --b: #ede1bd; --c: #f2d9d0;
+    }
+    @media (prefers-color-scheme: dark) {
+      svg {
+        --paper: #1c1e1b; --ink: #f2eee5; --muted: #dbd8cc; --line: #dbd8cc;
+        --a: #2b4334; --b: #433b26; --c: #52342f;
+      }
+    }
+    text { fill: var(--ink); font-family: system-ui, sans-serif; text-anchor: middle; }
+    .label { font-size: 19px; font-weight: 650; }
+    .detail { fill: var(--muted); font-size: 15px; }
+    .head { font-size: 17px; font-weight: 650; }
+    .box { stroke: var(--line); stroke-width: 1.5; }
+    .arrow { stroke: var(--line); stroke-width: 2; fill: none; marker-end: url(#head); }
+  </style>
+  <defs><marker id="head" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="var(--line)"/></marker></defs>
+  <path fill="var(--paper)" d="M0 0h480v490H0z"/>
+  <rect class="box" x="90" y="12" width="300" height="46" rx="8" fill="var(--b)"/>
+  <text class="label" x="240" y="33">Clean, committed checkout</text>
+  <text class="detail" x="240" y="51">Same commit at every stage</text>
+  <path class="arrow" d="M240 58V72"/>
+  <rect class="box" x="90" y="72" width="300" height="46" rx="8" fill="var(--a)"/>
+  <text class="label" x="240" y="93">Jest</text>
+  <text class="detail" x="240" y="111">Unit and component tests</text>
+  <path class="arrow" d="M240 118V132"/>
+  <rect class="box" x="90" y="132" width="300" height="46" rx="8" fill="var(--a)"/>
+  <text class="label" x="240" y="153">Contracts</text>
+  <text class="detail" x="240" y="171">Tests for the release scripts</text>
+  <path class="arrow" d="M240 178V192"/>
+  <rect class="box" x="90" y="192" width="300" height="46" rx="8" fill="var(--a)"/>
+  <text class="label" x="240" y="213">Types</text>
+  <text class="detail" x="240" y="231">TypeScript</text>
+  <path class="arrow" d="M240 238V252"/>
+  <rect class="box" x="90" y="252" width="300" height="46" rx="8" fill="var(--b)"/>
+  <text class="label" x="240" y="273">Native builds</text>
+  <text class="detail" x="240" y="291">Debug builds, iOS and Android</text>
+  <path class="arrow" d="M240 298V312"/>
+  <rect class="box" x="90" y="312" width="300" height="46" rx="8" fill="var(--c)"/>
+  <text class="label" x="240" y="333">iOS journeys</text>
+  <text class="detail" x="240" y="351">Maestro, fresh database</text>
+  <path class="arrow" d="M240 358V372"/>
+  <rect class="box" x="90" y="372" width="300" height="46" rx="8" fill="var(--c)"/>
+  <text class="label" x="240" y="393">Android journeys</text>
+  <text class="detail" x="240" y="411">Maestro, fresh database</text>
+  <path class="arrow" d="M240 418V432"/>
+  <rect class="box" x="90" y="432" width="300" height="46" rx="8" fill="var(--a)"/>
+  <text class="label" x="240" y="453">EAS Build</text>
+  <text class="detail" x="240" y="471">Only after every stage passes</text>
+  <text class="detail" x="240" y="506">Any failure stops the run and writes a receipt.</text>
+</svg>

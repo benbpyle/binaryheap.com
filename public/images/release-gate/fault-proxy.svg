@@ -1,0 +1,49 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="480" height="300" viewBox="0 0 480 300" role="img" aria-labelledby="title description">
+  <title id="title">Two network faults the test proxy injects</title>
+  <desc id="description">Lost response: the API commits, the proxy drops the reply, the app retries, and the database holds exactly one school. Failed save: the proxy rejects the first request, the app retries the same draft, and the grade is present after relaunch.</desc>
+  <style>
+    svg {
+      --paper: #faf8f3; --ink: #252722; --muted: #4d5047; --line: #4d5047;
+      --a: #dce8d9; --b: #ede1bd; --c: #f2d9d0;
+    }
+    @media (prefers-color-scheme: dark) {
+      svg {
+        --paper: #1c1e1b; --ink: #f2eee5; --muted: #dbd8cc; --line: #dbd8cc;
+        --a: #2b4334; --b: #433b26; --c: #52342f;
+      }
+    }
+    text { fill: var(--ink); font-family: system-ui, sans-serif; text-anchor: middle; }
+    .label { font-size: 19px; font-weight: 650; }
+    .detail { fill: var(--muted); font-size: 15px; }
+    .head { font-size: 17px; font-weight: 650; }
+    .box { stroke: var(--line); stroke-width: 1.5; }
+    .arrow { stroke: var(--line); stroke-width: 2; fill: none; marker-end: url(#head); }
+  </style>
+  <defs><marker id="head" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="var(--line)"/></marker></defs>
+  <path fill="var(--paper)" d="M0 0h480v300H0z"/>
+  <text class="head" x="240" y="28">Lost response (onboarding)</text>
+  <rect class="box" x="20" y="42" width="130" height="62" rx="8" fill="var(--b)"/>
+  <text class="label" x="85" y="69" style="font-size:16px">API commits</text>
+  <text class="label" x="85" y="90" style="font-size:16px">the school</text>
+  <path class="arrow" d="M150 73H178"/>
+  <rect class="box" x="180" y="42" width="130" height="62" rx="8" fill="var(--c)"/>
+  <text class="label" x="245" y="69" style="font-size:16px">Reply dropped</text>
+  <text class="label" x="245" y="90" style="font-size:16px">app sees 503</text>
+  <path class="arrow" d="M310 73H338"/>
+  <rect class="box" x="340" y="42" width="130" height="62" rx="8" fill="var(--a)"/>
+  <text class="label" x="405" y="69" style="font-size:16px">Retry</text>
+  <text class="label" x="405" y="90" style="font-size:16px">one school only</text>
+  <text class="head" x="240" y="160">Failed save (grading)</text>
+  <rect class="box" x="20" y="174" width="130" height="62" rx="8" fill="var(--b)"/>
+  <text class="label" x="85" y="201" style="font-size:16px">First request</text>
+  <text class="label" x="85" y="222" style="font-size:16px">rejected, 503</text>
+  <path class="arrow" d="M150 205H178"/>
+  <rect class="box" x="180" y="174" width="130" height="62" rx="8" fill="var(--c)"/>
+  <text class="label" x="245" y="201" style="font-size:16px">Retry</text>
+  <text class="label" x="245" y="222" style="font-size:16px">same draft</text>
+  <path class="arrow" d="M310 205H338"/>
+  <rect class="box" x="340" y="174" width="130" height="62" rx="8" fill="var(--a)"/>
+  <text class="label" x="405" y="201" style="font-size:16px">Grade survives</text>
+  <text class="label" x="405" y="222" style="font-size:16px">a relaunch</text>
+  <text class="detail" x="240" y="284">One fault per run, checked against a receipt.</text>
+</svg>
