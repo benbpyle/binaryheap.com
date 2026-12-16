@@ -16,11 +16,11 @@ draft: false
 
 Every year or so someone tells me React Native is on its way out. Flutter is the future, or Kotlin Multiplatform is, or you should just go native and stop pretending. I've listened to each of those arguments, and I'm still building mobile apps in React Native.
 
-My reason isn't that it's the fastest framework or the prettiest. It's that I almost never build a mobile app by itself. Homeschool Ace has a web app, and a parent checking an assignment on a phone expects to see what they'd see on a laptop. If those two clients are built from different languages and different ideas about what "graded" means, I'm writing the same rules twice and waiting for them to disagree.
+I don't pick it because it's the fastest or the prettiest. I pick it because I almost never build a mobile app by itself. Homeschool Ace has a web app too, and a parent checking an assignment on their phone expects to see the same thing they'd see on a laptop. If those two clients are built in different languages with different ideas about what "graded" means, I'm writing the same rules twice and just waiting for them to disagree.
 
 ## What I'm comparing it to
 
-I'd rather say what I'm weighing it against than argue in the abstract.
+Before I argue for anything, here's what I'm comparing it to.
 
 **Fully native, Swift and Kotlin.** You get the best platform fidelity and first access to new OS features. You also get three codebases once the web app is counted, and each one needs its own implementation of every rule. For a small team, that cost shows up on every feature.
 
@@ -30,13 +30,13 @@ I'd rather say what I'm weighing it against than argue in the abstract.
 
 **A PWA or a responsive site.** This is the cheapest option, and it works for plenty of products. I still want push notifications, background behavior, and the feel of an app people keep on their home screen. A wrapper over a website tends to disappoint on the things users notice first.
 
-React Native sits in a spot none of those cover. It's a native UI, and the language is the same one my web app uses.
+React Native lands in a spot none of those do. I get a native UI, and I get the same language my web app is already written in.
 
 ## When two apps disagree
 
 Before I consolidated, the web app and the mobile app each worked out the same questions for themselves. Is this assignment done? Does it still need a grade? What badge goes on it? Each answer was close to the other's, and each had slightly different rules. Close is the dangerous kind of wrong. Nothing crashes. A parent sees "Done" on one screen and "Needs grade" on the other and has to decide which one to believe.
 
-That kind of drift isn't anyone's mistake. It's what happens when two codebases implement one idea, and the cost is that every bug report starts with "which app were you looking at?"
+Nobody did anything wrong there. That's just what happens when two codebases each implement the same idea, and the price is that every bug report starts with "which app were you looking at?"
 
 ## Share the parts that aren't UI
 
@@ -97,9 +97,9 @@ The same package holds the rest of the logic I don't want to write twice, like g
 
 I use Expo, and I'd start every new React Native project there. It handles most of what used to make React Native painful, and a few pieces of it matter most to how I ship.
 
-**EAS Build** produces the iOS and Android binaries in the cloud. I don't need a particular machine set up with the right Xcode and Android tooling, and a build is something I can trigger from CI like any other pipeline step.
+EAS Build produces the iOS and Android binaries in the cloud. I don't need a particular machine set up with the right Xcode and Android tooling, and a build is something I can trigger from CI like any other pipeline step.
 
-**EAS Update** ships over-the-air. When a change only touches JavaScript and assets, I can publish it and installed apps pick it up without a trip through app store review. That pairs well with a shared package. A fix to a rule in `core` can reach the web and the phone on the same day, rather than the web getting it now and the phone getting it whenever a review finishes.
+EAS Update ships over the air. When a change only touches JavaScript and assets, I can publish it and installed apps pick it up without a trip through app store review. That pairs well with a shared package. A fix to a rule in `core` can reach the web and the phone on the same day, rather than the web getting it now and the phone getting it whenever a review finishes.
 
 There are limits. OTA covers JavaScript and assets, not native code, so a change that adds a native module or bumps the SDK still needs a new build and a store release. Store policies also expect updates to stay within what the app already does. I use Expo's fingerprint runtime version policy, so an update only goes to builds whose native layer matches. I treat OTA as the fast path for fixes and ordinary feature work, and I plan on a real release for anything native.
 
@@ -124,11 +124,9 @@ Those tests count twice. A rule I verify once in `core` is verified for the web 
   <figcaption>The same pyramid, with shared code at the base. Journeys at the top cover the web and the native apps.</figcaption>
 </figure>
 
-At the top are the journeys. Playwright covers the web. On mobile I use [Maestro](https://maestro.dev/), which drives the app on an iOS simulator and an Android emulator the way a person would. Mine cover things like a parent grading a submission, a parent editing a grade, and a student submitting work and seeing the result. They're slow and they need real devices, so they sit at the top of the pyramid and I run fewer of them. I run them as a gate before I ask EAS for a release build, so a broken journey stops the release before it reaches a store.
+At the top are the journeys. Playwright covers the web. On mobile I use [Maestro](https://maestro.dev/), which drives the app on an iOS simulator and an Android emulator the way a person would. Mine cover things like a parent grading a submission, a parent editing a grade, and a student submitting work and seeing the result. They're slow and they need real devices, so they sit at the top of the pyramid and I run fewer of them. I run them as a gate before I ask EAS for a release build, so a broken journey stops the release before it reaches a store. I wrote up how that works in [A One-Command React Native Release Gate with Maestro and EAS](/posts/react-native-release-gate-maestro-eas/).
 
-Each layer checks something different. The slowest ones are the ones I need to run the least, and they only have to prove that the pieces work together. The rules underneath have already been checked.
-
-Maestro flows are also easy for an agent to work with. They're short YAML descriptions of what a person does and sees, so an agent can read one, run it, and tell me what it found. That's the same loop I described in the [verification article](/posts/ai-assisted-coding-and-test-automation/), applied to a phone.
+Each layer checks something different. The slowest ones I run the least, and all they have to prove is that the pieces fit together, because the rules underneath have already been checked.
 
 ## Shared code makes AI help easier to trust
 
@@ -136,11 +134,11 @@ I came to AI slowly, and I wrote about that in [John Henry at the Keyboard](/pos
 
 A small, pure package with fast tests is close to the ideal place to point one. The task is narrow, such as "a returned assignment should read differently from a new one." The change goes in one place. The agent can run the same tests I run, and I know exactly where to look when I review the result. Contrast that with a rule that lives in two apps. The agent needs to find both copies, change both, and keep them in sync, and I need to verify both.
 
-I'd still read the expected values in any test an agent writes. If the code and the test agree and both get the rule wrong, it will pass anyway. But shared logic shrinks the surface I have to check, and with agents writing code faster than I can review it, that surface is what matters.
+I still read the expected values in any test an agent writes, because the code and the test can agree with each other and both be wrong about the rule. But shared logic shrinks what I have to check, and with agents writing code faster than I can review it, that matters a lot.
 
 ## What this costs
 
-None of this is free, and I'd rather say so.
+Now for the cost, because there is one.
 
 Sharing means your package can't assume a browser or a phone. No `window`, no `localStorage`, no platform imports in the shared code. Storage, navigation, and notifications stay in each app. That discipline takes some effort up front, and it keeps the logic honest.
 
@@ -154,6 +152,6 @@ If your product is a single graphics-heavy mobile app with no web counterpart, t
 
 ## Where I land
 
-I wouldn't choose React Native because it's the best at any one thing. I'd choose it because it's good enough at the native part, unusually good at sharing with a web app I'm already building, and Expo makes building, shipping, and notifying users far less work than it used to be. Most of the bugs I worry about live in the rules, not the buttons. When the rules live in one place, I get to fix a bug once, verify it once, and get it in front of users on both platforms quickly.
+I don't think React Native is the best at any one thing. It's good enough at the native part, unusually good at sharing with a web app I'm already building, and Expo makes building, shipping, and notifying users way less work than it used to be. Most of the bugs I worry about live in the rules, not the buttons. Put the rules in one place and I fix a bug once, check it once, and get it in front of people on both platforms quickly.
 
 For the products I build, with a web app and a phone app that need to agree, I'm still choosing React Native.

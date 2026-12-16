@@ -13,91 +13,82 @@ tags:
 draft: false
 ---
 
-A green bundle and passing component tests don't tell you that a phone app works. They tell you the code compiles and the pieces behave in isolation. What I want to know before I hand a build to anyone is whether a parent can sign in, grade an assignment, and see the result, on a real iOS simulator and a real Android emulator.
+Green component tests and a clean bundle make me feel great for about five minutes. Then I remember they haven't told me whether a parent can sign in, grade an assignment, and see that grade on an actual phone. That's the question I care about before I hand a build to anybody, and I want the answer on both iOS and Android.
 
-I'm a solo developer on Homeschool Ace right now. There's no QA team, no second reviewer, and no one else to notice that Android behaves differently from iOS. If I don't verify a build, nobody does. So I got that check down to one command. This is how it works and what I'd do again. It follows from my piece on [sharing code between web and mobile with React Native](/posts/react-native-expo-share-code-web-mobile/), where I said the native journeys sit at the top of the pyramid and I run fewer of them. Here's what that top layer looks like.
+Right now I'm a solo developer on Homeschool Ace. No QA team, no second reviewer, nobody across the table who notices that Android does something different than iOS. If I don't check a build, nobody does. So I boiled the check down to a single command. In my piece on [sharing code between web and mobile with React Native](/posts/react-native-expo-share-code-web-mobile/), I said the native journeys sit at the top of the pyramid and I run fewer of them. This is what that top layer looks like, and what I'd do again.
 
 ## What the gate runs
 
-From the mobile app's folder I run `release:verify` to check a candidate, or `release:build` to check it and then ask EAS for a build. The build command does the same full verification first. It doesn't trust a previous run, because evidence from an earlier commit isn't evidence about this one.
+From the mobile app's folder I run `release:verify` to check a candidate, or `release:build` to check it and then ask EAS for a build. The build command doesn't trust a previous verification. It does the whole thing again, because a pass on yesterday's commit tells me nothing about today's.
 
-The stages run in order, and any failure stops the process:
+Here's the order, and any failure stops everything:
 
 <figure style="width: min(100%, 30rem)">
   <img src="/images/release-gate/gate-stages.svg" width="480" height="490" loading="lazy" decoding="async" alt="A clean committed checkout runs through Jest, contract tests for the release scripts, TypeScript, native builds, iOS journeys, and Android journeys. Only after every stage passes does the run reach EAS Build." />
   <figcaption>The stages run in order. Any failure stops the run and writes a receipt.</figcaption>
 </figure>
 
-Both platforms always run. Asking for an iOS build doesn't skip Android. If either platform fails, nothing goes to EAS, and nothing goes to a store. That's a separate step I take on purpose.
+Both platforms always run. Ask for an iOS build and Android still gets tested. If either one fails, nothing goes to EAS and nothing goes anywhere near a store. Shipping is a separate step, and I take it on purpose.
 
 ## Making a run trustworthy
 
-Most of the effort wasn't writing journeys. It was making a pass mean something.
+Writing the journeys wasn't the hard part. Getting a pass to mean something was.
 
-**A clean, committed checkout.** The command refuses to run on uncommitted changes, and it checks that the commit hasn't changed between stages. A build I verified on one commit can't quietly become a build of another.
+Start with the checkout. The command won't run on uncommitted changes, and it checks that the commit hasn't moved between stages. Otherwise a build I verified on one commit could quietly turn into a build of another, and I'd never know.
 
-**A fresh Metro every time.** Metro is the JavaScript bundler the app talks to during development. Reusing a running one after source changes can serve an older module without telling you. The gate starts its own with a cleared cache and refuses to run if something is already on the port.
+Then there's Metro, the JavaScript bundler the app talks to during development. Reuse a running one after you've changed source and it can happily serve an older module without telling you. So the gate starts its own with a cleared cache and refuses to run if something is already sitting on the port.
 
-**A disposable database.** The journeys run against an isolated copy of the API with its own database, which gets thrown away afterward. No journey depends on what a previous run left behind.
+The database gets the same treatment. Every run talks to an isolated copy of the API with its own database, which gets thrown away afterward, so no journey depends on what the last run left behind.
 
-**Receipts.** Every stage writes down what it did, which commit it ran on, and whether it passed. A build records the EAS build IDs, so I can submit a specific build later instead of grabbing "the latest" and hoping.
+Every stage also leaves a receipt: what it did, which commit it ran on, and whether it passed. A build records the EAS build IDs, so when I'm ready to submit I can pick a specific build instead of grabbing "the latest" and hoping.
 
-**No quiet passes.** Skipped tests count as failures. A missing report, a missing screenshot, or a device that didn't clean up properly stops the run. A pass on iOS never counts as evidence for Android.
+And skipped tests count as failures. A missing report, a missing screenshot, or a device that didn't clean up after itself all stop the run. A pass on iOS never counts toward Android. A gate you can pass by skipping things isn't much of a gate.
 
 ## Journeys that use the real UI
 
-I use [Maestro](https://maestro.dev/) for the journeys. A flow is a short YAML file describing what a person does and what they should see, and it drives the app on the simulator or emulator the way a person would.
+I use [Maestro](https://maestro.dev/) for the journeys. A flow is a short YAML file that describes what a person does and what they should see, and it drives the app on the simulator or emulator the way a person would.
 
-The important choice is what a journey is allowed to assume. The onboarding journey signs in through the real sign-in screen and creates a school and a child through the real forms. Nothing is seeded. Afterward, the runner checks the database directly. There should be exactly one school, one child, and one membership, with nothing extra created along the way. A screen that looks right doesn't prove the data is right, so I check both.
+What matters is what a journey gets to assume, and I let it assume nothing. The onboarding journey signs in through the real sign-in screen and creates a school and a child through the real forms. Nothing is seeded. When it finishes, the runner goes straight to the database and checks that there's exactly one school, one child, and one membership, with nothing extra. A screen that looks right doesn't prove the data is right, so I check both.
 
-The most useful journey is a handoff. A student signs in, writes a note, and turns in an assignment. A parent signs in on the same device and grades it. The student signs in again and sees the score and feedback, and the original note, even after relaunching the app. Then the runner checks that the student's login can't read a sibling's assignment. Nothing about the submission or the grade is seeded, so every step happens through the app.
+The handoff journey covers the most ground. A student signs in, writes a note, and turns in an assignment. A parent signs in on the same device and grades it. Then the student signs in again and sees the score, the feedback, and their original note, even after the app is closed and reopened. Last, the runner confirms that the student's login can't read a sibling's assignment. Nothing about the submission or the grade is seeded, so every step goes through the app.
 
 ## Breaking the network on purpose
 
-The piece I'd least have thought to build is a small test-only proxy that sits between the app and the API. For a run it injects exactly one network fault, and I use it two ways.
+This next piece is a little odd. It's a small test-only proxy that sits between the app and the API, and for a run it injects exactly one network fault. I use it two ways.
 
-**The lost response.** During onboarding, the proxy lets the request reach the API, which commits the new school. Then it throws away the reply and hands the app a "temporary connection problem" error. That's the scenario that makes a person tap the button again. The journey retries the way a user would, and afterward the runner checks the database for exactly one school and one child.
+The first is the lost response. During onboarding, the proxy lets the request through and the API commits the new school. Then the proxy throws the reply away and hands the app a "temporary connection problem" error. You know what a person does when that happens, right? They tap the button again. So the journey does too, and afterward the runner checks that there's exactly one school and one child.
 
-**The failed save.** When a parent saves a grade, the proxy rejects the first attempt before it reaches the API. The journey retries, then closes and relaunches the app, and checks that the grade shows up exactly as entered.
+The second is the failed save. When a parent saves a grade, the proxy rejects the first attempt before it ever reaches the API. The journey retries, closes and reopens the app, and checks that the grade shows up exactly as it was entered.
 
 <figure style="width: min(100%, 30rem)">
   <img src="/images/release-gate/fault-proxy.svg" width="480" height="300" loading="lazy" decoding="async" alt="Two faults the test proxy injects. In the lost response case, the API commits the school, the reply is dropped, and the retry leaves one school. In the failed save case, the first request is rejected, the retry sends the same draft, and the grade survives a relaunch." />
   <figcaption>One fault per run. The first case loses a reply after the API commits. The second rejects a save before it arrives.</figcaption>
 </figure>
 
-The proxy also writes a receipt, and the run fails if the receipt isn't what I expected. Exactly one fault has to happen. There have to be exactly two requests, one failed attempt and one retry. The retry has to send the same draft as the first attempt, so I know the app didn't lose what the user typed. The proxy only lives in the test harness, and there are no switches for it in the production app or API.
+The proxy writes its own receipt, and the run fails if the receipt isn't what I expected. One fault, no more. Exactly two requests, the failed one and the retry. And the retry has to send the same draft as the first attempt, which tells me the app didn't lose what the user typed. None of this exists in the production app or API. It lives in the test harness only.
 
-I wouldn't have thought to test this by hand, and I wouldn't do it every release if I had to. Writing it down as a journey is the only way it gets tested every time.
+I would never think to test this by hand, and I sure wouldn't do it before every release. As a journey it runs every time, whether I remember or not.
 
 ## What it caught
 
-The first real Android login in the journeys exposed a bug in a disabled button's validation. Component tests didn't see it, because the button was fine in isolation. It only showed up when a real sign-in ran on a real emulator.
-
-That's the argument for this layer in one example. The cheap tests are still the base of the pyramid, and I wouldn't give them up. But they can't tell me what the whole app does on a device.
+The first real Android login in the journeys turned up a bug in a disabled button's validation. The component tests never saw it because the button was fine on its own. It took a real sign-in on a real emulator to expose it. The cheap tests still make up the base of the pyramid and I'm not giving them up, but that one was never going to show up there.
 
 ## What I'd do again
 
-- **Let the machine be the second pair of eyes.** On my own, the gate is the reviewer who never gets tired and never skips a step.
-- **Make the process the product.** The gate's receipts, clean-tree check, and fresh state took more thought than any single journey, and they're why I trust a pass.
-- **Check the database, not just the screen.** A journey that asserts on both catches the bugs that look fine on the surface.
-- **Keep platform setup out of the journeys.** The same journey runs on both platforms, with platform-specific setup kept separate. The product outcome I'm asserting stays identical.
-- **Treat skips as failures.** A gate you can pass by skipping things isn't a gate.
+I'd keep treating the process as the product. The receipts, the clean-tree check, and the fresh state took more thought than any single journey, and they're the reason I trust a pass. I'd keep checking the database as well as the screen, because that's where the bugs that look fine on the surface turn up. I'd keep platform setup out of the journeys, so the same journey runs on both platforms and the outcome I'm asserting stays identical. And as a solo developer, I'd keep letting the machine be my second pair of eyes. It's the reviewer who never gets tired and never skips a step.
 
 ## What it doesn't cover
 
-I'd rather be clear about the limits.
+Now for what it doesn't do. The journeys take screenshots as evidence, but those aren't approved pixel baselines, and my visual comparison is a separate effort that isn't part of the gate. They use a dev account with real token validation, so Apple and Google sign-in and real email delivery aren't covered. Tablet layouts and a smoke test of the installed store build are separate checks too.
 
-- **Visuals.** The journeys take screenshots as evidence, but they aren't approved pixel baselines. My visual comparison is a separate effort and not part of the gate.
-- **Hosted sign-in and email.** The journeys use a dev account and real token validation, not Apple or Google sign-in and not real email delivery.
-- **Tablets and store artifacts.** Tablet layouts and a smoke test of the installed store build are separate checks.
-- **Where it runs.** It needs dedicated simulators and an emulator, because onboarding wipes their app state. For now that means my own Mac, and not a shared CI runner. That's a fair trade for one developer. A team would want to move it to CI.
+It also needs dedicated simulators and an emulator, since onboarding wipes their app state. For now that means my own Mac and not a shared CI runner. That's a fine trade for one developer. A team would want it in CI.
 
 ## From gate to release
 
-Once the gate passes, EAS Build makes the binaries from the same commit, and the receipt records which builds came from which verification. I promote a tested build through internal testing rather than rebuilding it for release. For JavaScript-only fixes, I can ship over the air with EAS Update, which I covered in the earlier article.
+Once the gate passes, EAS Build makes the binaries from that same commit, and the receipt records which builds came from which verification. I promote a tested build through internal testing instead of rebuilding it for release. For JavaScript-only fixes I can ship over the air with EAS Update, which I covered in the earlier article.
 
 ## How long it took
 
-I started with a handful of Maestro flows in early October. The gate itself came together over about three days in mid-November, when most of the journeys, the runner, and the release command landed. After that I kept refining it, with commits as recently as this month. So it took roughly six weeks from a first flow to a gate I trust, with most of the build in a short burst.
+I started with a handful of Maestro flows in early October. The gate itself came together over about three days in mid-November, when most of the journeys, the runner, and the release command landed, and I've kept refining it since, with commits as recent as this month. Call it six weeks from a first flow to a gate I trust, with most of the building packed into a short burst.
 
-That's a modest investment next to the cost of shipping a build that doesn't work. It also fits what I wrote about [verification being the bottleneck](/posts/ai-assisted-coding-and-test-automation/). When changes can be written quickly, the question is how fast I can trust one. With this gate, I can answer for a phone app with one command.
+Six weeks sounds like a lot until you picture shipping a broken build to a parent who just wants to enter a grade. It also lines up with what I wrote about [verification being the bottleneck](/posts/ai-assisted-coding-and-test-automation/). Code gets written faster now, so how quickly I can trust a change is the real question. For the phone app, one command answers it.
